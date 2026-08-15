@@ -1,88 +1,80 @@
-# NZBHydra2 — Torbox send-to fix (Jackett torrents)
+# NZBHydra2 — Torbox/Jackett fixes + tweaks
 
-## The Bug
+This repo now carries the **full NZBHydra2 source** (merged in from
+[theotherp/nzbhydra2](https://github.com/theotherp/nzbhydra2) master,
+v8.9.1-SNAPSHOT) with a set of fixes and refinements applied on top, all on
+branch `claude/torbox-jackett-compatibility-pf6a94`. It used to be a
+patch-only repo holding a loose `Torbox.java`/`.patch`/prebuilt `.jar` — that
+snapshot has been replaced by real, buildable source now that the full
+codebase lives here.
 
-When sending search results to Torbox from NZBHydra2:
+## What's changed vs. upstream
 
-- **NZBGeek (Usenet) results** → worked (file named `.nzb`, sent to Torbox's
-  `/usenet/createusenetdownload` endpoint)
-- **Jackett (torrent) results** → failed with an error
+### 1. Torbox: torrent uploads no longer sent as `.nzb`
+`core/src/main/java/org/nzbhydra/downloading/downloaders/torbox/Torbox.java`
 
-Root cause: `Torbox.java` always appended `.nzb` to the uploaded filename via
-`suffixNzbToTitle()`, even when the content was a `.torrent` file being sent to
-Torbox's `/torrents/createtorrent` endpoint. Torbox's torrent endpoint rejects
-a file named `Movie.2024.1080p.nzb` containing torrent binary data.
+Uploads always went through `suffixNzbToTitle()`, which appends `.nzb`
+unconditionally — including torrent content headed for Torbox's
+`/torrents/createtorrent` endpoint, which rejects a file named
+`Movie.2024.1080p.nzb` containing torrent binary data. Replaced with
+`suffixTitleToResultType()`, which appends `.nzb` only for Usenet results and
+`.torrent` for torrent/magnet results.
 
-## The Fix
+**Config note:** for this to matter at all, NZBHydra2 needs to fetch Jackett
+results itself (Config → Downloading), not pass through raw links —
+`TorboxDownloadUrlBuilderStrategy` refuses to forward LAN links to Torbox's
+cloud, since Torbox can't reach your LAN.
 
-Added `suffixTitleToResultType()` which appends:
-- `.nzb` for Usenet results (ResultType.NZB / TORBOX_USENET)
-- `.torrent` for torrent results (ResultType.TORRENT / TORBOX_TORRENT)
+### 2. Magnet-link handling for Torbox (issue [#1010](https://github.com/theotherp/nzbhydra2/issues/1010))
+Checked this against current upstream master: it's already fixed there (see
+`changelog.md`, entries referencing #1010 and the follow-up #1049). The code
+now in this repo already contains the guards — `FileHandler` refuses to run
+a magnet URI through the OkHttp downloader and instead throws/redirects, and
+`DownloadResult.getCleanedUrl()` decodes percent-encoded magnet links before
+handing them to *arr apps. No further change needed here.
 
-One method, one file: `core/src/main/java/org/nzbhydra/downloading/downloaders/torbox/Torbox.java`
+### 3. Search results: reject titles that don't actually match your query
+`core/src/main/java/org/nzbhydra/searching/SearchResultAcceptor.java`
 
-## Verification
+NZBHydra2 forwards your query to indexers as-is and mostly trusts their
+matching — Jackett trackers frequently do loose, partial-text search
+server-side, so a movie search can surface titles that only share a word or
+two with what you typed (this is why NZBHydra2 felt less precise than, say,
+Stremio's addon-side exact-title matching). Added
+`checkForQueryRelevance()`: for movie/TV searches (and any query
+auto-generated from a resolved title), it tokenizes the query and rejects
+results whose title is missing more than one significant word from it.
+Generic free-text searches are untouched.
 
-- Full Maven build succeeded: `mvn install -DskipTests -pl core -am` (Java 17)
-- Patched jar boots successfully: HTTP 200 on the web UI
-- Compiled class confirmed to contain `suffixTitleToResultType`
+### 4. UI: light styling refresh
+`core/ui-src/less/` (`nzbhydra.less`, `partials/{buttons,forms,navbar,panels,tables}.less`)
 
-## Files in this folder
+No framework or layout changes — same AngularJS/Bootstrap 3/LESS stack, same
+markup. Added shared elevation/motion tokens (`@shadow-sm/md/lg`,
+`@transition-fast`) picked up automatically by all four themes (bright,
+dark, dark-dyschromatopsia, grey) since they're defined in the LESS scope
+shared by every theme mixin. Applied them as: soft shadows + rounded
+corners on panels and the results table, a subtle navbar shadow for
+depth, smoother button/input transitions, and slightly larger, more
+consistent border radii app-wide.
 
-| File | Purpose |
-|------|---------|
-| `nzbhydra2-torbox-fixed.jar` | Pre-built executable jar with the fix (drop-in replacement) |
-| `torbox-filename-fix.patch` | Git patch — for applying to source or submitting upstream |
+## Building
 
-## How to use
-
-### Option A: Drop-in jar (quickest)
-Replace your existing `nzbhydra2.jar` (or the jar in your Docker container)
-with `nzbhydra2-torbox-fixed.jar`. Restart NZBHydra2.
-
-### Option B: Docker
-If you run the linuxserver image, mount the fixed jar over the bundled one:
-```yaml
-volumes:
-  - ./nzbhydra2-torbox-fixed.jar:/app/nzbhydra2.jar
-```
-
-### Option C: Apply the patch to source
 ```bash
-cd nzbhydra2
-git apply torbox-filename-fix.patch
 mvn install -DskipTests -pl core -am
 ```
 
-## Important config note
+Java source (`core/src/main/java/...`) was compiled and verified in this
+session (`mvn -pl core -am compile`, clean exit). The LESS frontend changes
+were reviewed for syntax by hand (brace-balance checked) but **not** run
+through the actual `bower`/`grunt` frontend build in this session — that
+toolchain needs a `bower install` this environment didn't attempt. Build the
+full jar (`mvn install`, which runs the frontend build too) before relying
+on the UI changes in production.
 
-In NZBHydra2 → Config → Downloading, make sure results are **fetched by
-NZBHydra2** (not passed through as raw links) for Jackett indexers. The
-`TorboxDownloadUrlBuilderStrategy` explicitly refuses to forward local LAN
-links to Torbox's cloud — *"We can only send an external link to torbox, they
-won't be able to reach us."* Raw Jackett URLs point at your LAN, so they must
-be proxied/downloaded by NZBHydra2 first.
+## Your live fork
 
-## Upstream
-
-The fix is 1 file / 1 method. Consider opening a PR on
-https://github.com/theotherp/nzbhydra2 so everyone with the Jackett+Torbox
-combo gets it.
-
----
-
-## Auto-syncing fork (recommended)
-
-The fix also lives in a full fork of NZBHydra2 with an **automatic upstream sync**:
-
-**https://github.com/aethernet404/nzbhydra2**
-
-- `master` branch = latest upstream NZBHydra2 + our Torbox fix merged on top
-- GitHub Action runs **daily at 3am UTC** (and on manual trigger)
-- It pulls every commit the original developer publishes, merges it, then
-  re-applies our fix
-- If upstream ever conflicts with or refactors away the fix, it opens a
-  GitHub issue AND sends a Telegram alert — you'll know immediately
-- The `torbox-filename-fix` branch holds the standalone fix commit
-
-**To use it:** clone the fork, build, or watch the repo for the latest release.
+`https://github.com/aethernet404/nzbhydra2` is a separate, full fork that
+auto-syncs with upstream daily and is what your Optiplex actually runs. The
+fixes here haven't been pushed there — port them over manually (or merge
+this branch in) when you're ready to update your live instance.
