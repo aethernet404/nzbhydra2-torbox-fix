@@ -1,0 +1,5 @@
+.idea/*
+logs/
+*.exe
+pkg/
+*.syso

@@ -1,0 +1,29 @@
+<component name="ProjectRunConfigurationManager">
+    <configuration default="false" name="DiscordPublisher" type="Application" factoryName="Application" nameIsGenerated="true">
+        <option name="MAIN_CLASS_NAME" value="org.nzbhydra.discord.DiscordPublisher"/>
+        <module name="discordreleaser"/>
+        <option name="PROGRAM_PARAMETERS" value="core/src/main/resources/changelog.yaml 5.3.6 discordtoken.txt false"/>
+        <extension name="coverage">
+            <pattern>
+                <option name="PATTERN" value="org.nzbhydra.discord.*"/>
+                <option name="ENABLED" value="true"/>
+            </pattern>
+        </extension>
+        <extension name="io.datawire.telepresence.products.idea.IdeaRunConfigurationExtension">
+            <INTERCEPT_ENTRIES/>
+        </extension>
+        <extension name="net.ashald.envfile">
+            <option name="IS_ENABLED" value="false"/>
+            <option name="IS_SUBST" value="false"/>
+            <option name="IS_PATH_MACRO_SUPPORTED" value="false"/>
+            <option name="IS_IGNORE_MISSING_FILES" value="false"/>
+            <option name="IS_ENABLE_EXPERIMENTAL_INTEGRATIONS" value="false"/>
+            <ENTRIES>
+                <ENTRY IS_ENABLED="true" PARSER="runconfig" IS_EXECUTABLE="false"/>
+            </ENTRIES>
+        </extension>
+        <method v="2">
+            <option name="Make" enabled="true"/>
+        </method>
+    </configuration>
+</component>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><title>Binsearch -- Usenet search engine</title></head>
+<body class="font-sans">
+<div class="flex flex-col min-h-screen">
+  <div class="flex-grow flex flex-col ">
+    <div class="p-1 md:p-4">
+      <h3 class="text-xl font-semibold mb-4">Results</h3>
+      <form class="flex flex-col items-stretch" action="/nzb" method="GET">
+        <table class="border text-left border-black my-2 w-full table-fixed result-table">
+          <tr>
+            <th class="w-[2rem]"></th>
+            <th class="w-[2rem]"></th>
+            <th>Subject</th>
+            <th class="w-[5rem]">Age</th>
+          </tr>
+          <tr>
+            <td class="break-keep">1.</td>
+            <td><input type="checkbox" class="mx-2" name="abc123"/></td>
+            <td>
+              <div class="flex flex-col">
+                <a class="underline font-medium mb-1" href="/details/abc123">Some prefix [1/10] - &quot;Some.Title.mkv&quot; yEnc 123456</a>
+                <div class="flex flex-row flex-wrap gap-1 items-center text-xs">
+                  <span class="rounded-lg px-2 border-gray-300 border bg-white">1.46GB</span>
+                  <span class="rounded-lg px-2 border-gray-300 border bg-blue-100">
+                    <a class="underline" href="/search?poster=poster@usenet.net">poster@usenet.net</a>
+                  </span>
+                  <span class="rounded-lg px-2 border-gray-300 border bg-gray-100">
+                    <a class="underline" href="/search?group=alt.binaries.test">alt.binaries.test</a>
+                  </span>
+                </div>
+              </div>
+            </td>
+            <td class="min-w-20">4 months</td>
+          </tr>
+        </table>
+      </form>
+    </div>
+  </div>
+</div>
+<script>
+  self.__next_f.push([1, "f:I[9667,[],\"Pagination\"]\n10:{\"size\":25,\"number\":0,\"totalElements\":265,\"totalPages\":11}\n"])
+</script>
+</body>
+</html>

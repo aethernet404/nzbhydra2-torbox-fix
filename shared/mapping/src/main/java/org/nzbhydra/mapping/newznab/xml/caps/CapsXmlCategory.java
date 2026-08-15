@@ -1,0 +1,40 @@
+
+
+package org.nzbhydra.mapping.newznab.xml.caps;
+
+import jakarta.xml.bind.annotation.XmlAccessType;
+import jakarta.xml.bind.annotation.XmlAccessorType;
+import jakarta.xml.bind.annotation.XmlAttribute;
+import jakarta.xml.bind.annotation.XmlElement;
+import jakarta.xml.bind.annotation.XmlRootElement;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import org.nzbhydra.springnative.ReflectionMarker;
+
+import java.util.ArrayList;
+import java.util.List;
+
+@XmlRootElement(name = "category")
+@XmlAccessorType(XmlAccessType.FIELD)
+@Data
+@ReflectionMarker
+@AllArgsConstructor
+@NoArgsConstructor
+public class CapsXmlCategory {
+
+    public CapsXmlCategory(int id, String name) {
+        this.id = id;
+        this.name = name;
+    }
+
+
+    @XmlAttribute
+    private int id;
+    @XmlAttribute
+    private String name;
+    @XmlElement(name = "subcat")
+    private List<CapsXmlCategory> subCategories = new ArrayList<>();
+
+
+}

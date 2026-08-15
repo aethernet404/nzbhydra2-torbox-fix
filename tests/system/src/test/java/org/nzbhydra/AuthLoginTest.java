@@ -1,0 +1,45 @@
+
+
+package org.nzbhydra;
+
+import org.junit.jupiter.api.Test;
+import org.nzbhydra.config.auth.AuthType;
+import org.nzbhydra.hydraconfigure.ConfigManager;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ContextConfiguration;
+
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
+import java.util.Collections;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+@SpringBootTest
+@ContextConfiguration(classes = {TestConfig.class})
+public class AuthLoginTest {
+
+    private static final Logger logger = LoggerFactory.getLogger(AuthLoginTest.class);
+
+    @Autowired
+    private HydraClient hydraClient;
+
+    @Autowired
+    private ConfigManager configManager;
+
+    @Test
+    public void shouldRequireLogin() {
+        if (configManager.getCurrentConfig().getAuth().getAuthType() == AuthType.NONE) {
+            return;
+        }
+
+        HydraResponse hydraResponse = hydraClient.get("/config/main", Collections.singletonMap("Authorization", "Basic " + new String(Base64.getEncoder().encode("wrong:password".getBytes(StandardCharsets.UTF_8))))).dontRaiseIfUnsuccessful();
+        assertThat(hydraResponse.getStatus()).isEqualTo(401);
+        hydraResponse = hydraClient.get("/config/main", Collections.singletonMap("Authorization", "Basic " + new String(Base64.getEncoder().encode("test:test".getBytes(StandardCharsets.UTF_8)))));
+        assertThat(hydraResponse.getStatus()).isEqualTo(200);
+    }
+
+
+}

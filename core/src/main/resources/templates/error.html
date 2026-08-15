@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+
+
+<html xmlns:th="http://www.w3.org/1999/xhtml">
+<head>
+    <title>NZBHydra 2</title>
+    <meta name="robots" content="noindex"/>
+    <meta name="referrer" content="no-referrer"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <link rel="shortcut icon" type="image/x-icon" href="static/img/favicon.ico"/>
+    <meta charset="utf-8"/>
+</head>
+<body>
+An error occurred. Check the logs.
+
+<br>Some details:
+<table>
+    <tr>
+        <td>Path</td>
+        <td th:text="${#vars.getVariable('jakarta.servlet.forward.servlet_path')}"></td>
+    </tr>
+    <tr>
+        <td>Query parameters</td>
+        <td th:text="${#vars.getVariable('jakarta.servlet.forward.query_string')}"></td>
+    </tr>
+    <tr>
+        <td>Status</td>
+        <td th:text="${#vars.getVariable('status')}"></td>
+    </tr>
+    <tr>
+        <td>Timestamp</td>
+        <td th:text="${#vars.getVariable('timestamp')}"></td>
+    </tr>
+    <tr>
+        <td>Error</td>
+        <td th:text="${#vars.getVariable('error')}"></td>
+    </tr>
+    <tr>
+        <td>Exception</td>
+        <td th:text="${#vars.getVariable('exception')}"></td>
+    </tr>
+</table>
+
+<!--Print available variables-->
+<!--
+Session
+<table>
+    <tr th:each="var : ${session}">
+        <td th:text="${var.key}"></td>
+        <td th:text="${var.value}"></td>
+    </tr>
+</table>
+Vars
+<table>
+    <tr th:each="var : ${#vars.getVariableNames()}">
+        <td th:text="${var}"></td>
+        <td th:text="${#vars.getVariable(var)}"></td>
+    </tr>
+</table>
+-->
+</body>
+</html>
+

@@ -1,0 +1,34 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.nzbhydra</groupId>
+        <artifactId>nzbhydra2</artifactId>
+        <version>8.9.1-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>releases</artifactId>
+    <packaging>pom</packaging>
+    <version>8.9.1-SNAPSHOT</version>
+
+    <modules>
+        <module>generic-release</module>
+        <module>linux-amd64-release</module>
+        <module>linux-arm64-release</module>
+        <module>windows-release</module>
+    </modules>
+
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+
+    <dependencies>
+        <dependency>
+            <groupId>junit</groupId>
+            <artifactId>junit</artifactId>
+            <version>3.8.1</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+</project>

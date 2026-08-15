@@ -1,0 +1,64 @@
+<assembly xmlns="http://maven.apache.org/ASSEMBLY/2.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://maven.apache.org/ASSEMBLY/2.0.0 http://maven.apache.org/xsd/assembly-2.0.0.xsd">
+    <id>bin</id>
+    <formats>
+        <format>zip</format>
+    </formats>
+    <includeBaseDirectory>false</includeBaseDirectory>
+
+    <fileSets>
+        <fileSet>
+            <directory>include</directory>
+            <outputDirectory>./lib/</outputDirectory>
+            <includes>
+                <include>*.jar</include>
+            </includes>
+        </fileSet>
+        <fileSet>
+            <directory>../../</directory>
+            <outputDirectory>./</outputDirectory>
+            <includes>
+                <include>readme.md</include>
+                <include>changelog.md</include>
+                <include>LICENSE</include>
+            </includes>
+            <lineEnding>unix</lineEnding>
+        </fileSet>
+
+        <fileSet>
+            <directory>../../other/wrapper/</directory>
+            <outputDirectory>./</outputDirectory>
+            <includes>
+                <include>nzbhydra2wrapper.py</include>
+                <include>nzbhydra2wrapperPy3.py</include>
+            </includes>
+            <lineEnding>unix</lineEnding>
+        </fileSet>
+        <fileSet>
+            <!-- Include service scripts and wrapper -->
+            <directory>../linux-amd64-release/include</directory>
+            <outputDirectory>./</outputDirectory>
+            <excludes>
+                <exclude>executables/**</exclude>
+            </excludes>
+        </fileSet>
+        <fileSet>
+            <!-- Include service scripts and wrapper -->
+            <directory>../linux-arm64-release/include</directory>
+            <outputDirectory>./</outputDirectory>
+            <excludes>
+                <exclude>executables/**</exclude>
+            </excludes>
+        </fileSet>
+        <fileSet>
+            <!-- Include service scripts -->
+            <directory>../windows-release/include</directory>
+            <outputDirectory>./</outputDirectory>
+            <includes>
+                <include>WindowsService/**</include>
+                <include>NZBHydra2.exe</include>
+                <include>NZBHydra2 Console.exe</include>
+            </includes>
+        </fileSet>
+    </fileSets>
+</assembly>

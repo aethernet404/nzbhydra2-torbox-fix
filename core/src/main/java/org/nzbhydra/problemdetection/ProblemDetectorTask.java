@@ -1,0 +1,62 @@
+
+
+package org.nzbhydra.problemdetection;
+
+import com.google.common.base.Stopwatch;
+import jakarta.annotation.PostConstruct;
+import org.apache.commons.lang3.JavaVersion;
+import org.apache.commons.lang3.SystemUtils;
+import org.nzbhydra.debuginfos.DebugInfosProvider;
+import org.nzbhydra.genericstorage.GenericStorage;
+import org.nzbhydra.logging.LoggingMarkers;
+import org.nzbhydra.tasks.HydraTask;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+
+import java.util.List;
+import java.util.concurrent.TimeUnit;
+
+@Component
+public class ProblemDetectorTask {
+
+    private static final Logger logger = LoggerFactory.getLogger(ProblemDetectorTask.class);
+
+    private static final long HOUR = 1000 * 60 * 60;
+
+    @Autowired
+    List<ProblemDetector> problemDetectors;
+
+    @Autowired
+    private GenericStorage genericStorage;
+
+    @PostConstruct
+    public void init() {
+        //Check on startup if the wrapper has been updated
+        if (!DebugInfosProvider.isRunInDocker() && !SystemUtils.isJavaVersionAtLeast(JavaVersion.JAVA_17)) {
+            genericStorage.save("belowJava17", true);
+            logger.info("Current Java version is below Java 17: " + SystemUtils.JAVA_SPECIFICATION_VERSION);
+        } else {
+            genericStorage.save("belowJava17", false);
+        }
+
+    }
+
+
+    @HydraTask(configId = "ProblemDetector", name = "Problem detector", interval = HOUR)
+    public void detectProblems() {
+        Stopwatch stopwatch = Stopwatch.createStarted();
+        try {
+            for (ProblemDetector problemDetector : problemDetectors) {
+                logger.debug("Executing problem detector {}", problemDetector.getClass().getName());
+                problemDetector.executeCheck();
+                logger.debug("Finished executing problem detector {}", problemDetector.getClass().getName());
+            }
+        } finally {
+            logger.debug(LoggingMarkers.PERFORMANCE, "Check for problems took {}ms", stopwatch.elapsed(TimeUnit.MILLISECONDS));
+        }
+    }
+
+
+}
