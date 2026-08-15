@@ -68,3 +68,21 @@ be proxied/downloaded by NZBHydra2 first.
 The fix is 1 file / 1 method. Consider opening a PR on
 https://github.com/theotherp/nzbhydra2 so everyone with the Jackett+Torbox
 combo gets it.
+
+---
+
+## Auto-syncing fork (recommended)
+
+The fix also lives in a full fork of NZBHydra2 with an **automatic upstream sync**:
+
+**https://github.com/aethernet404/nzbhydra2**
+
+- `master` branch = latest upstream NZBHydra2 + our Torbox fix merged on top
+- GitHub Action runs **daily at 3am UTC** (and on manual trigger)
+- It pulls every commit the original developer publishes, merges it, then
+  re-applies our fix
+- If upstream ever conflicts with or refactors away the fix, it opens a
+  GitHub issue AND sends a Telegram alert — you'll know immediately
+- The `torbox-filename-fix` branch holds the standalone fix commit
+
+**To use it:** clone the fork, build, or watch the repo for the latest release.
